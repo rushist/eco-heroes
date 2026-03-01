@@ -2,11 +2,13 @@ import { useState, useEffect } from "react";
 import SortingGame from "./components/SortingGame.jsx";
 import Badges from "./components/Badges.jsx";
 import Leaderboard from "./components/Leaderboard.jsx";
+import LearningHub from "./components/LearningHub.jsx";
 
 function App() {
   const [studentName, setStudentName] = useState("");
   const [score, setScore] = useState(0);
   const [students, setStudents] = useState([]);
+  const [activeTab, setActiveTab] = useState("game");
 
   // Load leaderboard from localStorage
   useEffect(() => {
@@ -38,25 +40,54 @@ function App() {
     setStudents(updated);
   }, [score]);
 
+  // Login Screen
   if (!studentName) {
     return (
-      <div style={{ textAlign: "center" }}>
+      <div className="game-container">
         <h1>EcoHeroes 🌍</h1>
-        <input
-          placeholder="Enter your name"
-          onChange={(e) => setStudentName(e.target.value)}
-        />
+        <div className="card">
+          <input
+            placeholder="Enter your name"
+            onChange={(e) => setStudentName(e.target.value)}
+            style={{
+              padding: "10px",
+              borderRadius: "8px",
+              border: "none",
+              width: "200px"
+            }}
+          />
+        </div>
       </div>
     );
   }
 
   return (
-    <div style={{ textAlign: "center" }}>
+    <div className="game-container">
       <h1>EcoHeroes 🌍</h1>
       <h3>Welcome, {studentName}</h3>
-      <SortingGame score={score} setScore={setScore} />
-      <Badges score={score} />
-      <Leaderboard students={students} />
+
+      {/* Navigation Tabs */}
+      <div style={{ marginBottom: "20px" }}>
+        <button onClick={() => setActiveTab("game")}>
+          Game
+        </button>
+        <button onClick={() => setActiveTab("learning")}>
+          Learning Hub
+        </button>
+      </div>
+
+      {/* Tab Content */}
+      {activeTab === "game" && (
+        <>
+          <SortingGame score={score} setScore={setScore} />
+          <Badges score={score} />
+          <Leaderboard students={students} />
+        </>
+      )}
+
+      {activeTab === "learning" && (
+        <LearningHub setScore={setScore} score={score} />
+      )}
     </div>
   );
 }
