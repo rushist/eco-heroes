@@ -90,9 +90,11 @@ export default function Activities({ score, setScore }) {
     useEffect(() => {
         const saved = localStorage.getItem(storageKey);
         if (saved) {
-            const data = JSON.parse(saved);
-            setChecked(data.checked || {});
-            setPointsGiven(data.pointsGiven || false);
+            setTimeout(() => {
+                const data = JSON.parse(saved);
+                setChecked(data.checked || {});
+                setPointsGiven(data.pointsGiven || false);
+            }, 0);
         }
     }, [storageKey]);
 

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
     Plus, Copy, Users, BarChart2, LogOut, Trash2,
     CheckCircle, GraduationCap, Hash, BookOpen, Star, Home
@@ -35,23 +36,24 @@ export default function AdminPage() {
     const [copied, setCopied] = useState('');
     const [tab, setTab] = useState('classes'); // 'classes' | 'students' | 'analytics'
 
-    // Load persisted admin session — if none, send back to main login
-    useEffect(() => {
-        const saved = localStorage.getItem('ecoAdminUser');
-        if (saved) {
-            setTeacher(JSON.parse(saved));
-            loadClasses();
-        } else {
-            router.replace('/');
-        }
-    }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
     const loadClasses = () => {
         // TODO: Replace with → GET /api/classes?teacherId=xxx
         const all = JSON.parse(localStorage.getItem('ecoClasses') || '[]');
         setClasses(all);
     };
 
+    // Load persisted admin session — if none, send back to main login
+    useEffect(() => {
+        const saved = localStorage.getItem('ecoAdminUser');
+        if (saved) {
+            setTimeout(() => {
+                setTeacher(JSON.parse(saved));
+                loadClasses();
+            }, 0);
+        } else {
+            router.replace('/');
+        }
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     const handleLogout = () => {
         localStorage.removeItem('ecoAdminUser');
@@ -144,10 +146,10 @@ export default function AdminPage() {
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <div className="admin-avatar-ring">{teacher.name[0].toUpperCase()}</div>
-                        <a href="/" className="admin-home-btn" title="Go to main app">
+                        <Link href="/" className="admin-home-btn" title="Go to main app">
                             <Home size={15} strokeWidth={2} />
                             <span className="admin-logout-label">Main App</span>
-                        </a>
+                        </Link>
                         <button className="admin-logout" onClick={handleLogout} title="Sign out" style={{ marginTop: 0 }}>
                             <LogOut size={15} strokeWidth={2} />
                             <span className="admin-logout-label">Sign Out</span>

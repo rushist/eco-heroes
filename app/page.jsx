@@ -32,19 +32,23 @@ export default function Home() {
     useEffect(() => {
         const saved = localStorage.getItem('ecoCurrentUser');
         const lb = localStorage.getItem('ecoLeaderboard');
-        if (lb) setStudents(JSON.parse(lb));
 
-        if (saved) {
-            const u = JSON.parse(saved);
-            setUser(u);
-            setAvatar(u.avatar || 'astronaut');
-            setScore(Number(localStorage.getItem('ecoScore') || 0));
-            // Teachers go to admin panel (redirect handled by /admin page)
-            if (u.role === 'teacher') { window.location.href = '/admin'; return; }
-            setStep(u.classId !== undefined ? 'app' : 'joinClass');
-        } else {
-            setStep('auth');
-        }
+        // Use a timeout to push setState calls to the next tick
+        setTimeout(() => {
+            if (lb) setStudents(JSON.parse(lb));
+
+            if (saved) {
+                const u = JSON.parse(saved);
+                setUser(u);
+                setAvatar(u.avatar || 'astronaut');
+                setScore(Number(localStorage.getItem('ecoScore') || 0));
+                // Teachers go to admin panel (redirect handled by /admin page)
+                if (u.role === 'teacher') { window.location.href = '/admin'; return; }
+                setStep(u.classId !== undefined ? 'app' : 'joinClass');
+            } else {
+                setStep('auth');
+            }
+        }, 0);
     }, []);
 
     // ── Persist leaderboard ───────────────────────────────────────────
@@ -55,14 +59,17 @@ export default function Home() {
     // ── Sync score to leaderboard ─────────────────────────────────────
     useEffect(() => {
         if (!user) return;
-        localStorage.setItem('ecoScore', String(score));
-        setStudents(prev => {
-            const updated = [...prev];
-            const existing = updated.find(s => s.id === user.id);
-            if (existing) { existing.score = score; existing.avatar = avatar; }
-            else updated.push({ id: user.id, name: user.name, score, avatar });
-            return updated.sort((a, b) => b.score - a.score);
-        });
+
+        setTimeout(() => {
+            localStorage.setItem('ecoScore', String(score));
+            setStudents(prev => {
+                const updated = [...prev];
+                const existing = updated.find(s => s.id === user.id);
+                if (existing) { existing.score = score; existing.avatar = avatar; }
+                else updated.push({ id: user.id, name: user.name, score, avatar });
+                return updated.sort((a, b) => b.score - a.score);
+            });
+        }, 0);
     }, [score, user, avatar]);
 
     // ── Handlers ─────────────────────────────────────────────────────

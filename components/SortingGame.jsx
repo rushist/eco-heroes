@@ -51,21 +51,28 @@ export default function SortingGame({ score, setScore }) {
     useEffect(() => {
         const newLevel = Math.floor(score / 50) + 1;
         if (newLevel > level) {
-            setLevel(newLevel);
-            setShowLevelUp(true);
-            confetti({ particleCount: 180, spread: 90, origin: { y: 0.6 } });
-            setTimeout(() => setShowLevelUp(false), 2200);
+            setTimeout(() => {
+                setLevel(newLevel);
+                setShowLevelUp(true);
+                confetti({ particleCount: 180, spread: 90, origin: { y: 0.6 } });
+                setTimeout(() => setShowLevelUp(false), 2200);
+            }, 0);
         }
     }, [score]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
-        setCurrentItem(getRandomItem());
-        setTimeLeft(getBaseTime());
+        setTimeout(() => {
+            setCurrentItem(getRandomItem());
+            setTimeLeft(getBaseTime());
+        }, 0);
     }, [level]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         if (gameOver || showLevelUp) return;
-        if (timeLeft === 0) { setGameOver(true); return; }
+        if (timeLeft === 0) {
+            setTimeout(() => setGameOver(true), 0);
+            return;
+        }
         const timer = setInterval(() => setTimeLeft(prev => prev - 1), 1000);
         return () => clearInterval(timer);
     }, [timeLeft, gameOver, showLevelUp]);
@@ -90,7 +97,9 @@ export default function SortingGame({ score, setScore }) {
         setTimeLeft(10); setDropFeedback(null);
     };
 
-    useEffect(() => { setCurrentItem(getRandomItem()); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => {
+        setTimeout(() => setCurrentItem(getRandomItem()), 0);
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     const xpPercent = ((score % 50) / 50) * 100;
     const timePercent = (timeLeft / getBaseTime()) * 100;
